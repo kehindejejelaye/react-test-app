@@ -1,47 +1,49 @@
 import { useState } from "react";
-import "./App.css";
+import { useMsal, useAccount } from "@azure/msal-react";
+import { loginRequest, apiConfig } from "./authConfig";
+import axios from "axios";
 
 function App() {
-  const [output, setOutput] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { instance, accounts } = useMsal();
+  const account = useAccount(accounts[0] || {});
+  const [message, setMessage] = useState("");
 
-  const callApi = async () => {
+  const handleLogin = async () => {
+    await instance.loginPopup(loginRequest);
+  };
+
+  const callApi = async (scope) => {
     try {
-      setLoading(true);
-      setOutput("");
+      const response = await instance.acquireTokenSilent({
+        ...loginRequest,
+        account: account,
+      });
 
-      console.log("api_url: ", import.meta.env.VITE_API_URL);
-      const res = await fetch(import.meta.env.VITE_API_URL); // replace with your API URL
-      if (!res.ok) throw new Error(`Error: ${res.status}`);
-      
-      const data = await res.json();
-      setOutput(JSON.stringify(data, null, 2)); // pretty print JSON
-    } catch (err) {
-      setOutput(err.message);
-    } finally {
-      setLoading(false);
+      const token = response.accessToken;
+      const res = await axios.get(`${apiConfig.endpoint}/expenses`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      setMessage(res.data.message);
+    } catch (error) {
+      console.error(error);
+      setMessage("API call failed");
     }
   };
 
   return (
-    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
-      <h1>API Caller</h1>
-      <button onClick={callApi} disabled={loading}>
-        {loading ? "Loading..." : "Call API"}
-      </button>
-
-      <div
-        style={{
-          marginTop: "20px",
-          padding: "10px",
-          border: "1px solid #ccc",
-          borderRadius: "5px",
-          backgroundColor: "#f9f9f9",
-          whiteSpace: "pre-wrap",
-        }}
-      >
-        {output || "Response will appear here..."}
-      </div>
+    <div className="p-5">
+      <h1>React + .NET + Azure AD SSO</h1>
+      {!account ? (
+        <button onClick={handleLogin}>Login with Microsoft</button>
+      ) : (
+        <>
+          <p>Welcome, {account.username}</p>
+          <button onClick={() => callApi("read")}>Call API (Read)</button>
+          <button onClick={() => callApi("write")}>Call API (Write)</button>
+          <p>{message}</p>
+        </>
+      )}
     </div>
   );
 }
