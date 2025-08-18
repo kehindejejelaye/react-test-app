@@ -12,7 +12,13 @@ function App() {
     await instance.loginPopup(loginRequest);
   };
 
-  const callApi = async (scope) => {
+  const handleLogout = () => {
+    instance.logoutRedirect({
+      postLogoutRedirectUri: "https://react-test-app-kohl.vercel.app/", // must match Azure App Registration
+    });
+  };
+
+  const callApi = async () => {
     try {
       const response = await instance.acquireTokenSilent({
         ...loginRequest,
@@ -39,8 +45,8 @@ function App() {
       ) : (
         <>
           <p>Welcome, {account.username}</p>
-          <button onClick={() => callApi("read")}>Call API (Read)</button>
-          <button onClick={() => callApi("write")}>Call API (Write)</button>
+          <button onClick={callApi}>Call API (Read)</button>
+          <button onClick={handleLogout}>Logout</button>
           <p>{message}</p>
         </>
       )}
