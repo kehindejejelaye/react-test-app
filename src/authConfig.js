@@ -10,7 +10,7 @@ export const msalConfig = {
   auth: {
     clientId: adConfig.clientId,
     authority: `https://login.microsoftonline.com/${adConfig.tenantId}`,
-    redirectUri: "https://react-test-app-kohl.vercel.app", // your React app URL
+    redirectUri: "https://react-test-app-kohl.vercel.app/", // your React app URL
   }
 };
 
@@ -21,3 +21,8 @@ export const loginRequest = {
 export const apiConfig = {
   endpoint: adConfig.apiEndpointUrl
 };
+
+console.log("clientId", import.meta.env.VITE_AD_CLIENT_ID);
+console.log("tenantId", import.meta.env.VITE_AD_TENANT_ID);
+console.log("readUrl", import.meta.env.VITE_AD_READ_SCOPE_URL);
+console.log("writeUrl", import.meta.env.VITE_AD_WRITE_SCOPE_URL);
