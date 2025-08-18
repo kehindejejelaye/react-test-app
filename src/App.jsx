@@ -26,6 +26,7 @@ function App() {
       });
 
       const token = response.accessToken;
+      console.log("token: ", token);
       const res = await axios.get(`${apiConfig.endpoint}/expenses`, {
         headers: { Authorization: `Bearer ${token}` },
       });
